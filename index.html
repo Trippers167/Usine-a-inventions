@@ -57,6 +57,67 @@
     background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;
     padding:8px 16px;font-weight:700;font-size:14px;
   }
+  .top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .account-btn{
+    background:var(--panel);color:var(--ink);border:1.5px solid var(--line);border-radius:999px;
+    padding:6px 14px 6px 8px;font-weight:700;font-size:14px;
+    display:inline-flex;align-items:center;gap:8px;min-height:44px;
+  }
+  .account-btn img{width:30px;height:30px;border-radius:50%;object-fit:cover;display:none}
+  .account-btn .fb-dot{
+    width:30px;height:30px;border-radius:50%;background:#1877f2;color:#fff;flex:none;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-family:Archivo,sans-serif;font-weight:800;font-size:19px;line-height:1;padding-top:3px;
+  }
+  .account-btn.connected{border-color:#1877f2}
+  /* ---------- Invite Facebook (après les idées gratuites) ---------- */
+  .fb-banner{
+    display:none;gap:14px;align-items:center;background:var(--panel);
+    border:1.5px solid #1877f2;border-radius:var(--radius);padding:14px 16px;margin-bottom:16px;
+  }
+  .fb-banner.show{display:flex}
+  .fb-banner .txt{flex:1;line-height:1.45;font-size:15px}
+  .fb-banner .txt strong{display:block;font-size:16px}
+  .fb-banner .txt span{color:var(--muted);font-size:13.5px}
+  .fb-banner .dismiss{
+    background:none;border:none;color:var(--muted);font-size:18px;font-weight:800;
+    min-width:44px;min-height:44px;flex:none;
+  }
+  @media(max-width:560px){.fb-banner{flex-wrap:wrap}.fb-banner .fb-btn{width:100%}}
+  .fb-btn{
+    border:none;border-radius:14px;background:#1877f2;color:#fff;font-weight:800;font-size:16px;
+    padding:14px 20px;display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  }
+  .fb-btn .fb-f{
+    width:26px;height:26px;border-radius:50%;background:#fff;color:#1877f2;flex:none;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:17px;line-height:1;padding-top:3px;
+  }
+  .fb-btn:disabled{opacity:.6;cursor:wait}
+  .fb-btn.wide{width:100%}
+  .fb-strip{
+    border:1.5px solid #1877f2;border-radius:18px;padding:14px 16px;margin:0 0 16px;
+    display:grid;gap:10px;background:var(--panel2);
+  }
+  .fb-strip p{margin:0;line-height:1.5;font-size:14.5px}
+  .fb-strip p span{color:var(--muted)}
+  /* ---------- Compte / sauvegarde ---------- */
+  .account-modal{z-index:70}
+  .profile-row{display:flex;gap:14px;align-items:center;margin:0 0 14px}
+  .profile-row img{width:58px;height:58px;border-radius:50%;object-fit:cover;display:none;border:2px solid #1877f2}
+  .profile-row .avatar-fallback{
+    width:58px;height:58px;border-radius:50%;background:#1877f2;color:#fff;flex:none;
+    display:inline-flex;align-items:center;justify-content:center;font-size:26px;
+  }
+  .profile-row .pname{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:21px;line-height:1.15}
+  .profile-row .pmode{color:var(--muted);font-size:13.5px;font-weight:600;margin-top:3px;line-height:1.4}
+  .save-status{
+    border:1.5px dashed var(--line);border-radius:14px;padding:12px 14px;margin:14px 0 0;
+    font-size:14px;line-height:1.55;color:var(--muted);
+  }
+  .save-status strong{color:var(--ink)}
+  .fb-status{font-size:14px;line-height:1.55;color:var(--gold-text);font-weight:700;margin:12px 2px 0;display:none}
+  .fb-status.show{display:block}
   h1{
     font-family:"Bricolage Grotesque",sans-serif;font-weight:800;line-height:.98;
     font-size:clamp(38px,8.5vw,76px);margin:22px 0 10px;letter-spacing:-.01em;max-width:12ch;
@@ -371,7 +432,14 @@
 
   <div class="topbar">
     <span class="badge-live"><span class="dot"></span> 2 IDÉES GRATUITES — ENSUITE 0,99 $ / IDÉE</span>
-    <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">🔊 Son</button>
+    <div class="top-actions">
+      <button class="account-btn" id="accountBtn" type="button" aria-haspopup="dialog">
+        <span class="fb-dot" id="accountDot" aria-hidden="true">f</span>
+        <img id="accountAvatar" alt="" referrerpolicy="no-referrer">
+        <span id="accountLabel">Invité · Se connecter</span>
+      </button>
+      <button class="sound-btn" id="soundBtn" type="button" aria-pressed="true">🔊 Son</button>
+    </div>
   </div>
 
   <div class="hero">
@@ -396,6 +464,15 @@
       <div class="what" id="orderWhat">…</div>
     </div>
     <div class="bonus"><b>+50</b><span>points bonus</span></div>
+  </div>
+
+  <div class="fb-banner" id="fbBanner">
+    <div class="txt">
+      <strong>🎁 Garde tes inventions + 1 jeton gratuit</strong>
+      <span>Connecte ton Facebook (optionnel) : tes brevets, tes jetons achetés et tes points sont sauvegardés sous ton profil, sur cet appareil. Sans connexion, tu continues en invité, sauvegarde sur cet appareil.</span>
+    </div>
+    <button class="fb-btn" id="fbBannerBtn" type="button"><span class="fb-f" aria-hidden="true">f</span> Se connecter avec Facebook</button>
+    <button class="dismiss" id="fbBannerDismiss" type="button" aria-label="Masquer cette invitation">✕</button>
   </div>
 
   <div class="machine" id="machine">
@@ -465,7 +542,7 @@
 
   <section id="brevets">
     <h3>🏆 Ton mur des brevets</h3>
-    <p class="sub">Chaque invention brevetée est sauvegardée sur cet appareil. Clique sur une carte pour la revoir en grand.</p>
+    <p class="sub">Chaque invention brevetée est sauvegardée automatiquement sur cet appareil — sous ton profil Facebook si tu es connecté, sinon en invité. Clique sur une carte pour la revoir en grand.</p>
     <div class="badges" id="badges">
       <span class="bdg" data-badge="first">🌱 Premier brevet</span>
       <span class="bdg" data-badge="five">🏭 5 brevets</span>
@@ -495,6 +572,7 @@
           <li><a href="#machine">⚙️ La machine à inventer</a></li>
           <li><a href="#brevets">🏆 Ton mur des brevets</a></li>
           <li><button class="footer-link" type="button" data-open-paywall>🎟️ Recharger des jetons</button></li>
+          <li><button class="footer-link" type="button" data-open-account>👤 Mon compte — connexion Facebook optionnelle</button></li>
           <li><a href="https://trippers167.github.io/Secrets--a-deux-/" target="_blank" rel="noopener">❤️ Secrets à deux, notre jeu de couples</a></li>
         </ul>
       </nav>
@@ -517,7 +595,7 @@
         <ul>
           <li>🔒 Paiement sécurisé par PayPal — tes jetons sont ajoutés automatiquement dès le paiement confirmé.</li>
           <li>🎟️ Tu as un code de jetons ? <button class="footer-link" type="button" data-open-paywall>Active-le ici</button></li>
-          <li>💾 Tes jetons, tes points et tes brevets sont sauvegardés sur cet appareil : tu peux fermer et revenir, ils t'attendent.</li>
+          <li>💾 Tes jetons, tes points et tes brevets sont sauvegardés automatiquement sur cet appareil. <button class="footer-link" type="button" data-open-account>Connecte ton Facebook (optionnel)</button> pour les garder sous ton profil sur cet appareil et recevoir 1 jeton gratuit.</li>
         </ul>
       </div>
     </div>
@@ -537,6 +615,10 @@
   <div class="sheet">
     <h2 id="payTitle">🎉 Tes 2 idées gratuites sont utilisées !</h2>
     <p class="intro">La machine est chaude et les clients attendent. Pour continuer, c'est simple : <strong>1 jeton = 1 idée = 0,99&nbsp;$ CA</strong>. Choisis ton pack de jetons :</p>
+    <div class="fb-strip" id="paywallFbStrip">
+      <p><strong>🎁 1 jeton gratuit à ta première connexion Facebook</strong><br><span>Optionnel : ton profil garde tes jetons achetés, tes brevets et tes points sur cet appareil. Tu peux aussi payer en invité, sans compte.</span></p>
+      <button class="fb-btn wide" id="paywallFbBtn" type="button"><span class="fb-f" aria-hidden="true">f</span> Se connecter avec Facebook</button>
+    </div>
     <div class="packs" id="packs">
       <button class="pack sel" type="button" data-tokens="1" data-price="0.99" aria-pressed="true">
         <div class="tk">🎟️ 1 jeton</div><div class="pr">0,99 $</div><div class="per">1 idée · 0,99 $ / idée</div>
@@ -574,6 +656,26 @@
     <h2 id="legalTitle">Conditions d'utilisation</h2>
     <div id="legalBody"></div>
     <button class="later-btn" id="legalClose" type="button">Fermer</button>
+  </div>
+</div>
+<div class="modal account-modal" id="accountModal" hidden role="dialog" aria-modal="true" aria-labelledby="accountTitle">
+  <div class="sheet">
+    <h2 id="accountTitle">👤 Ton compte d'inventeur</h2>
+    <p class="intro">La connexion Facebook est <strong>optionnelle</strong> : tu peux jouer, acheter des jetons et breveter en invité. Connecté, ton profil garde tes <strong>brevets, jetons achetés, points et total dépensé</strong> sur cet appareil — et ta première connexion te donne <strong>1 jeton gratuit 🎁</strong>.</p>
+    <div class="profile-row">
+      <span class="avatar-fallback" id="profileFallback" aria-hidden="true">🏭</span>
+      <img id="profileAvatar" alt="" referrerpolicy="no-referrer">
+      <div>
+        <div class="pname" id="profileName">Mode invité</div>
+        <div class="pmode" id="profileMode">Ta progression est sauvegardée sur cet appareil.</div>
+      </div>
+    </div>
+    <button class="fb-btn wide" id="fbLoginBtn" type="button"><span class="fb-f" aria-hidden="true">f</span> Se connecter avec Facebook</button>
+    <button class="later-btn" id="fbLogoutBtn" type="button" hidden>Se déconnecter de Facebook</button>
+    <p class="fb-status" id="fbStatus" role="status"></p>
+    <div class="save-status" id="saveStatus"><strong>💾 Sauvegarde automatique activée</strong><br>Jetons, brevets et points sont enregistrés après chaque fabrication, brevet et achat.</div>
+    <p class="fine">On ne te demande jamais ton mot de passe ici : la connexion se fait sur Facebook. L'usine reçoit seulement ton nom et ta photo de profil, ne publie rien sur ton mur, et tu peux te déconnecter en tout temps sans perdre ta progression sur cet appareil.</p>
+    <button class="later-btn" id="accountClose" type="button">Continuer à inventer</button>
   </div>
 </div>
 <div class="toast" id="toast" role="status"></div>
@@ -683,37 +785,79 @@ var state = {
   picks:[null,null,null], locks:[false,false,false],
   current:null, patented:false, spinning:false,
   points:0, patents:[], ordersDone:0, orderIdx:0, serial:0, sound:true,
-  freeLeft:2, tokens:0, ideasMade:0, paidIdeas:0, selTokens:1, selPrice:0.99, spentCents:0, usedCodes:{}, paidOrders:{}
+  freeLeft:2, tokens:0, ideasMade:0, paidIdeas:0, selTokens:1, selPrice:0.99, spentCents:0, usedCodes:{}, paidOrders:{},
+  fbUser:null, fbBonus:{}, fbBannerDismissed:false
 };
 var $ = function(id){return document.getElementById(id);};
 var BANKS = [OBJETS, POUVOIRS, PROBLEMES];
 
-/* ================= Sauvegarde sur l'appareil =================
+/* ================= Sauvegarde =================
    Jetons payés, total dépensé, points et brevets survivent au
-   rechargement de la page (même modèle que Secrets à deux). */
+   rechargement de la page (même modèle que Secrets à deux).
+   En invité : sauvegarde sur cet appareil. Connecté avec Facebook :
+   la même sauvegarde est aussi rangée sous l'identifiant Facebook du
+   joueur, pour retrouver son portefeuille en se reconnectant.
+   (La synchronisation entre appareils demandera un serveur.) */
 var STORAGE_KEY = "usine-inexistante-v1";
+var FB_USER_KEY = "usine-inexistante-fb-user";
+var lastSaveAt = null;
+function snapshotState(){
+  return {
+    freeLeft:state.freeLeft, tokens:state.tokens, ideasMade:state.ideasMade,
+    paidIdeas:state.paidIdeas, spentCents:state.spentCents,
+    usedCodes:state.usedCodes, paidOrders:state.paidOrders, fbBonus:state.fbBonus,
+    points:state.points, ordersDone:state.ordersDone, orderIdx:state.orderIdx,
+    serial:state.serial, patents:state.patents
+  };
+}
 function saveState(){
   try{
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({
-      freeLeft:state.freeLeft, tokens:state.tokens, ideasMade:state.ideasMade,
-      paidIdeas:state.paidIdeas, spentCents:state.spentCents,
-      usedCodes:state.usedCodes, paidOrders:state.paidOrders,
-      points:state.points, ordersDone:state.ordersDone, orderIdx:state.orderIdx,
-      serial:state.serial, patents:state.patents
-    }));
+    var snap = JSON.stringify(snapshotState());
+    localStorage.setItem(STORAGE_KEY, snap);
+    if(state.fbUser && state.fbUser.id){
+      localStorage.setItem(STORAGE_KEY + ":fb:" + state.fbUser.id, snap);
+      localStorage.setItem(FB_USER_KEY, JSON.stringify(state.fbUser));
+    }
+    lastSaveAt = new Date();
+    updateSaveStatus();
   }catch(e){}
+}
+function updateSaveStatus(){
+  var el = $("saveStatus");
+  if(!el) return;
+  var heure = lastSaveAt ? lastSaveAt.toLocaleTimeString("fr-CA", {hour:"2-digit", minute:"2-digit"}) : null;
+  var qui = state.fbUser
+    ? "sous le profil Facebook de <strong></strong>, sur cet appareil"
+    : "sur cet appareil, en mode invité";
+  el.innerHTML = "<strong>💾 Sauvegarde automatique activée</strong> — " + (heure ? "dernière sauvegarde à " + heure + ", " + qui : "ta progression est enregistrée après chaque fabrication, brevet et achat, " + qui) + ".<br>"
+    + "🎟️ " + state.tokens + " jeton" + (state.tokens > 1 ? "s" : "")
+    + " · 📜 " + state.patents.length + " brevet" + (state.patents.length > 1 ? "s" : "")
+    + " · ⭐ " + state.points + " points"
+    + " · 💸 " + fmtMoney(state.spentCents / 100) + " dépensés au total.";
+  if(state.fbUser){
+    var strong = el.querySelectorAll("strong")[1];
+    if(strong) strong.textContent = state.fbUser.name;
+  }
+}
+function applySnapshot(s){
+  if(!s || typeof s !== "object") return;
+  ["freeLeft","tokens","ideasMade","paidIdeas","spentCents","points","ordersDone","orderIdx","serial"].forEach(function(k){
+    if(typeof s[k] === "number" && isFinite(s[k]) && s[k] >= 0) state[k] = s[k];
+  });
+  if(s.usedCodes && typeof s.usedCodes === "object") state.usedCodes = s.usedCodes;
+  if(s.paidOrders && typeof s.paidOrders === "object") state.paidOrders = s.paidOrders;
+  if(s.fbBonus && typeof s.fbBonus === "object") state.fbBonus = s.fbBonus;
+  if(Array.isArray(s.patents)) state.patents = s.patents.filter(function(p){ return p && p.name && p.combo; });
 }
 function loadState(){
   try{
     var raw = localStorage.getItem(STORAGE_KEY);
-    if(!raw) return;
-    var s = JSON.parse(raw);
-    ["freeLeft","tokens","ideasMade","paidIdeas","spentCents","points","ordersDone","orderIdx","serial"].forEach(function(k){
-      if(typeof s[k] === "number" && isFinite(s[k]) && s[k] >= 0) state[k] = s[k];
-    });
-    if(s.usedCodes && typeof s.usedCodes === "object") state.usedCodes = s.usedCodes;
-    if(s.paidOrders && typeof s.paidOrders === "object") state.paidOrders = s.paidOrders;
-    if(Array.isArray(s.patents)) state.patents = s.patents.filter(function(p){ return p && p.name && p.combo; });
+    if(raw) applySnapshot(JSON.parse(raw));
+    var fbRaw = localStorage.getItem(FB_USER_KEY);
+    if(fbRaw){
+      var u = JSON.parse(fbRaw);
+      if(u && u.id && u.name) state.fbUser = {id:String(u.id), name:String(u.name), picture:u.picture ? String(u.picture) : ""};
+    }
   }catch(e){}
 }
 
@@ -868,6 +1012,13 @@ function updateWallet(){
     btn.classList.add("locked");
     btn.textContent = "🔒 RECHARGER — 0,99 $ / IDÉE";
   }
+  var banner = $("fbBanner");
+  if(banner){
+    banner.classList.toggle("show",
+      !state.fbUser && !state.fbBannerDismissed && state.freeLeft <= 0 && state.ideasMade >= 2);
+  }
+  var strip = $("paywallFbStrip");
+  if(strip) strip.style.display = state.fbUser ? "none" : "";
 }
 function openPaywall(){
   $("payTitle").textContent = (state.freeLeft > 0 || state.tokens > 0)
@@ -1128,6 +1279,211 @@ function addMini(inv, prepend){
   else $("collection").appendChild(mini);
 }
 
+/* ================= Connexion Facebook (optionnelle) + sauvegarde =================
+   ACTIVATION (une seule fois, par le créateur) :
+   1. developers.facebook.com → Mes applications → Créer une application
+      (type « Consommateur »), ajouter le produit « Facebook Login ».
+   2. Dans Facebook Login → Paramètres : domaine du site
+      trippers167.github.io et URL https://trippers167.github.io/Usine-a-inventions/
+   3. Coller l'identifiant de l'application (App ID) ci-dessous.
+   Tant que FB_APP_ID est vide, le jeu reste 100 % jouable en invité avec
+   sauvegarde sur l'appareil, et le bouton explique l'activation en cours.
+   Le SDK Facebook est chargé en différé, seulement au clic (comme PayPal) :
+   il ne doit jamais bloquer les boutons du jeu. */
+var FB_APP_ID = "2254415948530811";
+var fbSdkLoading = false;
+function fbStatus(msg){
+  var el = $("fbStatus");
+  el.textContent = msg || "";
+  el.classList.toggle("show", !!msg);
+}
+function updateAccountUI(){
+  var u = state.fbUser;
+  $("accountBtn").classList.toggle("connected", !!u);
+  $("accountLabel").textContent = u ? u.name : "Invité · Se connecter";
+  var av = $("accountAvatar"), dot = $("accountDot");
+  if(u && u.picture){ av.src = u.picture; av.style.display = "block"; dot.style.display = "none"; }
+  else { av.removeAttribute("src"); av.style.display = "none"; dot.style.display = ""; }
+  $("profileName").textContent = u ? u.name : "Mode invité";
+  $("profileMode").textContent = u
+    ? "Connecté avec Facebook — tes jetons, brevets et points sont sauvegardés sous ton profil sur cet appareil."
+    : "Ta progression est sauvegardée sur cet appareil. Connecte ton Facebook pour la garder sous ton profil et recevoir 1 jeton gratuit.";
+  var pav = $("profileAvatar"), fb2 = $("profileFallback");
+  if(u && u.picture){ pav.src = u.picture; pav.style.display = "block"; fb2.style.display = "none"; }
+  else { pav.removeAttribute("src"); pav.style.display = "none"; fb2.style.display = ""; fb2.textContent = u ? "👤" : "🏭"; }
+  $("fbLoginBtn").hidden = !!u;
+  $("fbLogoutBtn").hidden = !u;
+  if(!u && !FB_APP_ID){
+    fbStatus("⏳ La connexion Facebook est en cours d'activation par le créateur. En attendant, tout est déjà sauvegardé sur cet appareil : jetons, brevets et points t'attendent à ton retour. Continue en invité !");
+  } else if(!u){
+    fbStatus("");
+  }
+  updateSaveStatus();
+}
+function openAccount(){
+  updateAccountUI();
+  $("accountModal").hidden = false;
+  beep(660,0.12,"triangle",0.08);
+}
+function closeAccount(){ $("accountModal").hidden = true; }
+function refreshAfterMerge(){
+  $("collection").innerHTML = "";
+  $("emptyState").style.display = state.patents.length ? "none" : "";
+  state.patents.forEach(function(inv){ addMini(inv, false); });
+  if(state.current){
+    var already = state.patents.some(function(p){
+      return p.name === state.current.name && p.serial === state.current.serial;
+    });
+    state.patented = already;
+    var pb = $("patentBtn");
+    pb.disabled = already;
+    pb.textContent = already ? "✅ Déjà brevetée" : "📜 Breveter cette invention";
+  }
+  showOrder();
+  updateDash();
+  updateWallet();
+  updateAccountUI();
+}
+/* Fusion invité + profil : on garde le meilleur des deux, sans jamais
+   doubler les jetons payés ni redonner les idées gratuites. */
+function mergeSnapshot(saved){
+  if(!saved || typeof saved !== "object") return;
+  ["tokens","ideasMade","paidIdeas","spentCents","points","ordersDone","orderIdx","serial"].forEach(function(k){
+    if(typeof saved[k] === "number" && saved[k] > state[k]) state[k] = saved[k];
+  });
+  if(typeof saved.freeLeft === "number") state.freeLeft = Math.min(state.freeLeft, saved.freeLeft);
+  ["usedCodes","paidOrders","fbBonus"].forEach(function(k){
+    if(saved[k] && typeof saved[k] === "object"){
+      Object.keys(saved[k]).forEach(function(key){ state[k][key] = saved[k][key]; });
+    }
+  });
+  if(Array.isArray(saved.patents)){
+    var seen = {};
+    state.patents.forEach(function(p){ seen[p.name + "|" + p.serial] = true; });
+    saved.patents.forEach(function(p){
+      if(p && p.name && p.combo && !seen[p.name + "|" + p.serial]) state.patents.push(p);
+    });
+  }
+}
+function onFacebookConnected(profile){
+  state.fbUser = profile;
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY + ":fb:" + profile.id);
+    if(raw) mergeSnapshot(JSON.parse(raw));
+  }catch(e){}
+  var bonus = !state.fbBonus[profile.id];
+  if(bonus){
+    state.fbBonus[profile.id] = true;
+    state.tokens += 1;
+  }
+  saveState();
+  refreshAfterMerge();
+  closePaywall();
+  fbStatus("✅ Connecté ! Ton portefeuille et tes brevets sont sauvegardés sous ton profil Facebook sur cet appareil.");
+  confettiBurst(bonus ? 120 : 70);
+  fanfare(true);
+  toast(bonus
+    ? "🎉 Bienvenue " + profile.name + " ! +1 jeton gratuit, et ta progression est sauvegardée sous ton profil sur cet appareil."
+    : "👋 Bon retour " + profile.name + " ! Tes jetons et brevets sont là.");
+}
+function loadFacebookSdk(done){
+  if(window.FB && FB.init){ done(true); return; }
+  if(fbSdkLoading) return;
+  fbSdkLoading = true;
+  var old = document.getElementById("fbSdk");
+  if(old) old.remove();
+  var s = document.createElement("script");
+  s.id = "fbSdk"; s.async = true; s.defer = true;
+  s.src = "https://connect.facebook.net/fr_FR/sdk.js";
+  var finished = false;
+  var timer = setTimeout(function(){
+    if(finished) return; finished = true; fbSdkLoading = false;
+    done(false);
+  }, 12000);
+  s.onload = function(){
+    if(finished) return; finished = true; clearTimeout(timer); fbSdkLoading = false;
+    try{
+      FB.init({appId: FB_APP_ID, cookie: true, xfbml: false, version: "v21.0"});
+      done(true);
+    }catch(e){ done(false); }
+  };
+  s.onerror = function(){
+    if(finished) return; finished = true; clearTimeout(timer); fbSdkLoading = false;
+    done(false);
+  };
+  document.head.appendChild(s);
+}
+function facebookLogin(){
+  if(state.fbUser){ openAccount(); return; }
+  openAccount();
+  if(!FB_APP_ID){
+    fbStatus("⏳ La connexion Facebook est en cours d'activation par le créateur. En attendant, tout est déjà sauvegardé sur cet appareil : jetons, brevets et points t'attendent à ton retour. Continue en invité !");
+    toast("💾 Sauvegarde sur cet appareil active — la connexion Facebook arrive bientôt !");
+    beep(520,0.15,"triangle",0.09);
+    return;
+  }
+  var btn = $("fbLoginBtn");
+  btn.disabled = true;
+  fbStatus("Connexion à Facebook en cours…");
+  loadFacebookSdk(function(ok){
+    btn.disabled = false;
+    if(!ok){
+      fbStatus("Facebook n'a pas répondu. Vérifie ta connexion puis réessaie — ta progression reste sauvegardée sur cet appareil en attendant.");
+      return;
+    }
+    FB.login(function(response){
+      if(response && response.authResponse){
+        FB.api("/me", {fields: "id,name,picture.type(large)"}, function(me){
+          if(me && me.id){
+            onFacebookConnected({
+              id: String(me.id),
+              name: me.name || "Inventeur",
+              picture: (me.picture && me.picture.data && me.picture.data.url) || ""
+            });
+          } else {
+            fbStatus("Connexion réussie, mais ton profil n'a pas pu être lu. Réessaie dans un instant.");
+          }
+        });
+      } else {
+        fbStatus("Connexion annulée — aucun souci, tu continues en invité avec sauvegarde sur cet appareil.");
+      }
+    }, {scope: "public_profile"});
+  });
+}
+function facebookLogout(){
+  function finish(){
+    state.fbUser = null;
+    try{ localStorage.removeItem(FB_USER_KEY); }catch(e){}
+    saveState();
+    refreshAfterMerge();
+    fbStatus("Tu es déconnecté. Ta progression reste sauvegardée sur cet appareil, et ton profil Facebook la retrouvera à ta prochaine connexion ici.");
+    toast("👋 Déconnecté — tes jetons et brevets restent sauvegardés ici.");
+  }
+  if(window.FB && FB.getLoginStatus){
+    FB.getLoginStatus(function(response){
+      if(response && response.status === "connected") FB.logout(finish);
+      else finish();
+    });
+  } else finish();
+}
+$("accountBtn").addEventListener("click", openAccount);
+$("accountClose").addEventListener("click", closeAccount);
+$("fbLoginBtn").addEventListener("click", facebookLogin);
+$("fbLogoutBtn").addEventListener("click", facebookLogout);
+$("fbBannerBtn").addEventListener("click", facebookLogin);
+$("paywallFbBtn").addEventListener("click", facebookLogin);
+$("fbBannerDismiss").addEventListener("click", function(){
+  state.fbBannerDismissed = true;
+  updateWallet();
+});
+$("accountModal").addEventListener("click", function(e){ if(e.target === this) closeAccount(); });
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape" && !$("accountModal").hidden) closeAccount();
+});
+document.querySelectorAll("[data-open-account]").forEach(function(b){
+  b.addEventListener("click", openAccount);
+});
+
 /* ================= Copier / certificat ================= */
 function invText(inv){
   return "🏭 J'ai inventé quelque chose qui n'existait pas : le "+inv.name+" "+inv.combo+"\n"
@@ -1214,10 +1570,11 @@ var LEGAL = {
     +"<li>Tes <strong>2 premières idées sont gratuites</strong>.</li>"
     +"<li>Ensuite, <strong>1 jeton = 1 fabrication = 0,99 $ CA</strong>. Les packs de 5, 10 et 25 jetons sont au même prix par idée.</li>"
     +"<li>Chaque appui sur « FABRIQUER » consomme 1 idée gratuite ou 1 jeton, même si tu gardes un rouleau verrouillé.</li>"
-    +"<li>Tes jetons, points et brevets sont <strong>sauvegardés sur ton appareil</strong> (dans ce navigateur) : tu peux fermer la page et revenir plus tard. Si tu changes d'appareil ou effaces les données de ton navigateur, ton portefeuille ne suit pas — garde ton numéro de transaction PayPal en cas de pépin.</li></ul>"
+    +"<li>Tes jetons, points et brevets sont <strong>sauvegardés automatiquement sur ton appareil</strong> (dans ce navigateur) : tu peux fermer la page et revenir plus tard. La <strong>connexion Facebook est optionnelle</strong> : connecté, ta sauvegarde est aussi rangée sous ton profil Facebook sur cet appareil, avec 1 jeton gratuit à ta première connexion. Si tu changes d'appareil ou effaces les données de ton navigateur, ton portefeuille ne suit pas encore — garde ton numéro de transaction PayPal en cas de pépin.</li></ul>"
     +"<h3>Paiement</h3><p>Les paiements sont traités par <strong>PayPal</strong> en dollars canadiens. Aucun abonnement, aucun renouvellement automatique : tu paies seulement le pack que tu choisis, et ton total dépensé reste affiché sur la machine.</p>"},
   confidentialite:{title:"Confidentialité", html:
-    "<p>Ce jeu ne demande <strong>aucun compte</strong> et ne te demande ni nom, ni courriel, ni mot de passe.</p>"
+    "<p>Tu peux jouer <strong>sans aucun compte</strong> : le jeu ne te demande ni nom, ni courriel, ni mot de passe.</p>"
+    +"<h3>Connexion Facebook (optionnelle)</h3><p>Si tu choisis de te connecter avec Facebook, la connexion se fait sur Facebook — <strong>ton mot de passe ne passe jamais par cette page</strong>. L'usine reçoit seulement ton <strong>nom, ta photo de profil et ton identifiant Facebook</strong>, pour ranger ta sauvegarde sous ton profil sur cet appareil. Elle ne publie rien sur ton mur, ne voit pas tes amis et ne t'envoie aucun message. Tu peux te déconnecter en tout temps depuis « Mon compte », sans perdre ta progression sur cet appareil.</p>"
     +"<h3>Ce que la page retient</h3><p>Tes points, jetons, total dépensé et inventions brevetées sont sauvegardés <strong>dans ton navigateur, sur ton appareil</strong>, pour que tu retrouves ton portefeuille à ta prochaine visite. La page ne les envoie à aucun serveur et ne dépose pas de cookies de suivi. Effacer les données de ton navigateur efface aussi cette sauvegarde.</p>"
     +"<h3>Paiement PayPal</h3><p>Quand tu paies, c'est PayPal qui traite ton paiement : tes informations de paiement sont gérées par PayPal selon sa propre politique de confidentialité, et ne passent pas par cette page. Le vendeur voit la transaction dans son compte PayPal, comme pour tout achat PayPal.</p>"},
   remboursement:{title:"Remboursements", html:
@@ -1247,6 +1604,7 @@ state.patents.forEach(function(inv){ addMini(inv, false); });
 showOrder();
 updateDash();
 updateWallet();
+updateAccountUI();
 </script>
 </body>
 </html>
