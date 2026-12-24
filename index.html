@@ -593,7 +593,7 @@
         <h4>Paiement &amp; aide</h4>
         <span class="pay-badge">Pay<span class="pp2">Pal</span></span>
         <ul>
-          <li>🔒 Paiement sécurisé par PayPal — tes jetons sont ajoutés automatiquement dès le paiement confirmé.</li>
+          <li>🔒 Paiement par PayPal auprès du créateur — tu reçois ensuite ton code de jetons à activer ici.</li>
           <li>🎟️ Tu as un code de jetons ? <button class="footer-link" type="button" data-open-paywall>Active-le ici</button></li>
           <li>💾 Tes jetons, tes points et tes brevets sont sauvegardés automatiquement sur cet appareil. <button class="footer-link" type="button" data-open-account>Connecte ton Facebook (optionnel)</button> pour les garder sous ton profil sur cet appareil et recevoir 1 jeton gratuit.</li>
         </ul>
@@ -634,11 +634,11 @@
         <div class="tk">🏭 25 jetons</div><div class="pr">24,75 $</div><div class="per">25 idées · 0,99 $ / idée</div>
       </button>
     </div>
-    <p class="paypal-label">💳 Payer avec PayPal <span id="paypalAmount">— 1 jeton · 0,99 $ CA</span> <span class="secure">🔒 paiement sécurisé · jetons ajoutés automatiquement</span></p>
+    <p class="paypal-label">💳 Payer avec PayPal <span id="paypalAmount">— 1 jeton · 0,99 $ CA</span> <span class="secure">🔒 paiement auprès du créateur · code de jetons après confirmation</span></p>
     <div class="paypal-box" id="paypalBox">
       <p class="paypal-fallback" id="paypalFallback">Chargement du bouton PayPal…</p>
     </div>
-    <div class="or-sep">ou, sans payer tout de suite</div>
+    <div class="or-sep">ta commande à envoyer au créateur</div>
     <button class="pay-btn" id="payBtn" type="button">📋 Copier ma commande — 0,99 $</button>
     <button class="later-btn" id="laterBtn" type="button">Plus tard — je garde mes inventions</button>
     <div class="code-box">
@@ -648,7 +648,7 @@
         <button id="codeBtn" type="button">Activer</button>
       </div>
     </div>
-    <p class="fine">Comment ça marche : choisis ton pack, paie avec PayPal, et tes jetons sont ajoutés automatiquement dès que le paiement est confirmé. Tu préfères passer par le créateur ? Copie ta commande, envoie-la-lui, et active ici le code de jetons qu'il te renvoie. Aucun frais caché, aucun abonnement : ton total dépensé reste toujours affiché en haut de la machine, en gros chiffres. Prix en dollars canadiens.</p>
+    <p class="fine">Comment ça marche : choisis ton pack, copie ta commande et envoie-la au créateur. Il te dit comment payer par PayPal, puis, dès le paiement confirmé, il te renvoie un code de jetons à activer ici, juste au-dessus. Ne paie jamais deux fois pour le même pack. Aucun frais caché, aucun abonnement : ton total dépensé reste toujours affiché en haut de la machine, en gros chiffres. Prix en dollars canadiens.</p>
   </div>
 </div>
 <div class="modal" id="legalModal" hidden role="dialog" aria-modal="true" aria-labelledby="legalTitle">
@@ -681,8 +681,11 @@
 <div class="toast" id="toast" role="status"></div>
 
 <!-- PayPal : même compte marchand que Secrets à deux, prix en CAD.
-     Le SDK est chargé en différé par le script ci-dessous, seulement quand
-     l'écran de recharge s'ouvre : il ne doit jamais bloquer les boutons du jeu. -->
+     IMPORTANT : le client-id ci-dessous est celui généré par PayPal pour les
+     boutons hébergés (components=hosted-buttons). Il ne permet PAS de créer
+     une commande au montant libre (components=buttons + createOrder) : PayPal
+     refuse au clic et la fenêtre de paiement ne s'ouvre pas. Le SDK est
+     chargé en différé, seulement quand l'écran de recharge s'ouvre. -->
 <script>
 "use strict";
 /* ================= Données ================= */
@@ -1029,24 +1032,35 @@ function openPaywall(){
   renderPayPal();
 }
 
-/* ================= PayPal (compte du créateur, CAD) ================= */
-var paypalRendered = false;
+/* ================= PayPal (compte du créateur, CAD) =================
+   Le client-id du créateur est un client-id de boutons hébergés PayPal :
+   il ne fonctionne qu'avec components=hosted-buttons et un hostedButtonId
+   créé dans son compte PayPal pour un produit/prix précis. L'ancien code
+   (components=buttons + createOrder au montant choisi) affichait un bouton,
+   mais PayPal refusait la commande au clic : la fenêtre ne s'ouvrait pas.
+   Pour brancher le vrai bouton d'un pack : créer le bouton dans PayPal
+   (Payer et être payé > Liens et boutons de paiement), puis coller son
+   hostedButtonId ci-dessous, en face du nombre de jetons du pack.
+   Tant qu'un pack n'a pas son bouton, l'écran affiche le parcours qui
+   fonctionne : copier la commande, payer le créateur par PayPal, puis
+   activer ici le code de jetons reçu. */
+var PAYPAL_HOSTED_BUTTONS = {1:"", 5:"", 10:"", 25:""};
+var paypalRenderedFor = null;
 var paypalLoading = false;
-var PAYPAL_SDK_URL = "https://www.paypal.com/sdk/js?client-id=BAAIdUUxEYTAgOjjyWKQtHTs_EOxyD9TWvqNXqr7UAVTRQ_VVwuFKZ1drhEnzImcTR4fBGd9bJHDco01G4&components=buttons&disable-funding=venmo&currency=CAD";
+var PAYPAL_SDK_URL = "https://www.paypal.com/sdk/js?client-id=BAAIdUUxEYTAgOjjyWKQtHTs_EOxyD9TWvqNXqr7UAVTRQ_VVwuFKZ1drhEnzImcTR4fBGd9bJHDco01G4&components=hosted-buttons&disable-funding=venmo&currency=CAD";
 function updatePayPalAmount(){
   $("paypalAmount").textContent = "— "+state.selTokens+" jeton"+(state.selTokens>1?"s":"")+" · "+fmtMoney(state.selPrice)+" CA";
 }
-function showPayPalRetry(msg){
-  paypalRendered = false; paypalLoading = false;
+function showPayPalManual(){
+  paypalRenderedFor = null;
   var box = $("paypalBox");
   box.innerHTML = "";
   var p = document.createElement("p");
-  p.className = "paypal-fallback"; p.textContent = msg;
-  var b = document.createElement("button");
-  b.type = "button"; b.className = "pay-btn"; b.style.marginTop = "0";
-  b.textContent = "🔄 Réessayer de charger PayPal";
-  b.addEventListener("click", function(){ renderPayPal(); });
-  box.appendChild(p); box.appendChild(b);
+  p.className = "paypal-fallback";
+  p.textContent = "1️⃣ Copie ta commande ci-dessous. 2️⃣ Envoie-la au créateur : il te dit comment payer "
+    + fmtMoney(state.selPrice) + " CA par PayPal. 3️⃣ Dès le paiement confirmé, il te renvoie ton code de "
+    + state.selTokens + " jeton" + (state.selTokens>1?"s":"") + " à activer ici. 🎟️";
+  box.appendChild(p);
 }
 function loadPayPalSdk(){
   if(paypalLoading) return;
@@ -1057,8 +1071,8 @@ function loadPayPalSdk(){
   s.id = "paypalSdk"; s.src = PAYPAL_SDK_URL; s.async = true;
   var done = false;
   var timer = setTimeout(function(){
-    if(done) return; done = true;
-    showPayPalRetry("PayPal met trop de temps à répondre. Vérifie ta connexion puis réessaie — ou copie ta commande ci-dessous et envoie-la au créateur.");
+    if(done) return; done = true; paypalLoading = false;
+    showPayPalManual();
   }, 12000);
   s.onload = function(){
     if(done) return; done = true; clearTimeout(timer);
@@ -1066,8 +1080,8 @@ function loadPayPalSdk(){
     renderPayPal();
   };
   s.onerror = function(){
-    if(done) return; done = true; clearTimeout(timer);
-    showPayPalRetry("Le bouton PayPal n'a pas pu se charger. Vérifie ta connexion puis réessaie — ou copie ta commande ci-dessous et envoie-la au créateur.");
+    if(done) return; done = true; clearTimeout(timer); paypalLoading = false;
+    showPayPalManual();
   };
   document.head.appendChild(s);
 }
@@ -1082,47 +1096,28 @@ function creditTokens(n, cents, sourceLabel){
 }
 function renderPayPal(){
   updatePayPalAmount();
-  if(paypalRendered) return;
+  var buttonId = PAYPAL_HOSTED_BUTTONS[state.selTokens];
+  if(!buttonId){ showPayPalManual(); return; }
+  if(paypalRenderedFor === buttonId) return;
   var box = $("paypalBox");
-  if(!window.paypal || !paypal.Buttons){
+  if(!window.paypal || !paypal.HostedButtons){
     box.innerHTML = '<p class="paypal-fallback">Chargement du bouton PayPal…</p>';
     loadPayPalSdk();
     return;
   }
-  paypalRendered = true;
+  paypalRenderedFor = buttonId;
   box.innerHTML = "";
-  paypal.Buttons({
-    style:{layout:"vertical", color:"gold", shape:"pill", label:"paypal"},
-    createOrder:function(data, actions){
-      return actions.order.create({
-        purchase_units:[{
-          description:"L'usine à choses qui n'existent pas encore — "+state.selTokens+" jeton"+(state.selTokens>1?"s":"")+" ("+state.selTokens+" idée"+(state.selTokens>1?"s":"")+")",
-          amount:{currency_code:"CAD", value:state.selPrice.toFixed(2)}
-        }]
-      });
-    },
-    onApprove:function(data, actions){
-      var n = state.selTokens, cents = Math.round(state.selPrice*100);
-      return actions.order.capture().then(function(details){
-        if(details && details.status === "COMPLETED"){
-          if(state.paidOrders[details.id]) return;
-          state.paidOrders[details.id] = true;
-          creditTokens(n, cents, "— paiement PayPal confirmé ✓");
-        } else {
-          toast("Paiement PayPal non confirmé. Si tu as été débité, garde ton numéro de transaction et écris au créateur. 🧾");
-        }
-      }).catch(function(){
-        toast("La confirmation PayPal a échoué. Si tu as été débité, garde ton numéro de transaction et écris au créateur. 🧾");
-      });
-    },
-    onCancel:function(){ toast("Paiement PayPal annulé — aucun montant débité. Tes inventions t'attendent. 🏭"); },
-    onError:function(){
-      toast("PayPal n'a pas pu ouvrir le paiement ici. Réessaie, ou copie ta commande ci-dessous et envoie-la au créateur. 💳");
-      showPayPalRetry("La fenêtre de paiement PayPal ne s'est pas ouverte. Appuie sur Réessayer, ou copie ta commande ci-dessous et envoie-la au créateur.");
-    }
-  }).render(box).catch(function(){
-    showPayPalRetry("Le bouton PayPal n'a pas pu s'afficher. Appuie sur Réessayer — ou copie ta commande ci-dessous et envoie-la au créateur.");
-  });
+  var container = document.createElement("div");
+  container.id = "paypal-container-" + buttonId;
+  box.appendChild(container);
+  var note = document.createElement("p");
+  note.className = "paypal-fallback";
+  note.textContent = "Après le paiement, envoie ton numéro de transaction au créateur : il te renvoie ton code de jetons à activer ci-dessous. 🧾";
+  box.appendChild(note);
+  try{
+    var result = paypal.HostedButtons({hostedButtonId: buttonId}).render("#paypal-container-" + buttonId);
+    if(result && result.catch) result.catch(showPayPalManual);
+  }catch(e){ showPayPalManual(); }
 }
 function closePaywall(){ $("paywall").hidden = true; $("makeBtn").focus(); }
 document.querySelectorAll(".pack").forEach(function(pk){
@@ -1134,8 +1129,8 @@ document.querySelectorAll(".pack").forEach(function(pk){
     state.selTokens = +pk.getAttribute("data-tokens");
     state.selPrice = +pk.getAttribute("data-price");
     $("payBtn").textContent = "📋 Copier ma commande — "+fmtMoney(state.selPrice);
-    updatePayPalAmount();
-    toast("🎟️ Pack choisi : "+state.selTokens+" jeton"+(state.selTokens>1?"s":"")+" · "+fmtMoney(state.selPrice)+" CA — paie avec le bouton PayPal ci-dessous.");
+    renderPayPal();
+    toast("🎟️ Pack choisi : "+state.selTokens+" jeton"+(state.selTokens>1?"s":"")+" · "+fmtMoney(state.selPrice)+" CA — copie ta commande ci-dessous pour payer par PayPal.");
     beep(990,0.08,"sine",0.07);
   });
 });
